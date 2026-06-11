@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[#0B0F19] text-slate-200 min-h-screen font-sans antialiased selection:bg-indigo-500 selection:text-white">
+  <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+    
+    <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-800 pb-6 mb-8 gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="h-3 w-3 rounded-full bg-indigo-500"></span>
+          Task Manager
+        </h1>
+      </div>
+      <div id="userInfo" class="hidden flex items-center gap-4 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+        <div class="text-left">
+          <span class="block text-sm font-semibold text-slate-200" id="userDisplayName"></span>
+          <span class="inline-block bg-indigo-950 text-indigo-400 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded mt-0.5" id="userDisplayRole"></span>
+        </div>
+        <button onclick="logout()" class="text-xs font-semibold bg-rose-950/40 text-rose-400 border border-rose-900/50 hover:bg-rose-900/40 px-3 py-2 rounded-lg transition-all cursor-pointer">Sign Out</button>
+      </div>
+    </header>
+
+    <div id="alertBox" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium transition-all shadow-lg"></div>
+
+    <div id="authSection" class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mt-12">
+      <div class="bg-slate-900/40 border border-slate-800 p-8 rounded-2xl shadow-xl backdrop-blur-sm flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white mb-2">Welcome Back</h2>
+          <p class="text-xs text-slate-400 mb-6">Sign in to access your dashboard.</p>
+          <form id="loginForm" class="space-y-4" onsubmit="handleAuth(event, 'login')">
+            <div>
+              <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Email Address</label>
+              <input type="email" id="loginEmail" required placeholder="name@company.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Password</label>
+              <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+            </div>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 font-semibold py-3 rounded-xl text-sm transition-all cursor-pointer mt-2 text-white">Sign In</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/40 border border-slate-800 p-8 rounded-2xl shadow-xl backdrop-blur-sm">
+        <h2 class="text-xl font-bold text-white mb-2">Register</h2>
+        <p class="text-xs text-slate-400 mb-6">Create a new account to get started.</p>
+        <form id="registerForm" class="space-y-4" onsubmit="handleAuth(event, 'register')">
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Full Name</label>
+            <input type="text" id="regName" required placeholder="John Doe" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Email Address</label>
+            <input type="email" id="regEmail" required placeholder="name@company.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Password</label>
+            <input type="password" id="regPassword" required placeholder="At least 6 characters" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Role</label>
+            <select id="regRole" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm text-slate-300 transition-colors cursor-pointer">
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 font-semibold py-3 rounded-xl text-sm transition-all cursor-pointer text-white">Create Account</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="dashboardSection" class="hidden space-y-8">
+      <div class="bg-slate-900/40 border border-slate-800 p-6 rounded-2xl shadow-xl backdrop-blur-sm">
+        <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          Create Task
+        </h2>
+        <form id="taskForm" onsubmit="createTask(event)" class="grid md:grid-cols-7 gap-4 items-end">
+          <div class="md:col-span-2">
+            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Title</label>
+            <input type="text" id="taskTitle" placeholder="e.g. Fix routing endpoints" required class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+          </div>
+          <div class="md:col-span-4">
+            <label class="block text-xs uppercase tracking-wider font-bold text-slate-400 mb-1.5">Description</label>
+            <input type="text" id="taskDesc" placeholder="Describe the objectives or notes for this task..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 focus:outline-none focus:border-indigo-500 text-sm transition-colors text-white">
+          </div>
+          <div class="md:col-span-1">
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 font-semibold py-3 rounded-xl text-sm transition-all cursor-pointer text-white">Add Task</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-slate-900/40 border border-slate-800 p-6 rounded-2xl shadow-xl backdrop-blur-sm">
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-white">Tasks</h2>
+          </div>
+          <button onclick="fetchTasks()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 rounded-xl font-semibold tracking-wide transition-colors cursor-pointer text-white">Refresh List</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800/80">
+          <table class="w-full text-left text-sm text-slate-300 border-collapse">
+            <thead class="text-xs uppercase bg-slate-950 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="p-4 font-bold tracking-wider">Title</th>
+                <th class="p-4 font-bold tracking-wider">Description</th>
+                <th class="p-4 font-bold tracking-wider">Status</th>
+                <th class="p-4 font-bold tracking-wider">Owner</th>
+                <th class="p-4 font-bold tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="taskTableBody" class="divide-y divide-slate-800/60 bg-slate-950/20">
+              </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL = '/api/v1';
+
+    function showAlert(msg, isSuccess = false) {
+      const box = document.getElementById('alertBox');
+      box.innerText = msg;
+      box.className = `p-4 rounded-xl border text-sm font-semibold transition-all block shadow-lg ${
+        isSuccess ? 'bg-emerald-950/60 border-emerald-800 text-emerald-400' : 'bg-rose-950/60 border-rose-800 text-rose-400'
+      }`;
+      setTimeout(() => box.className = 'hidden', 5000);
+    }
+
+    function checkAuthenticationState() {
+      const token = localStorage.getItem('jwt');
+      const user = JSON.parse(localStorage.getItem('user'));
+
+      if (token && user) {
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('dashboardSection').classList.remove('hidden');
+        document.getElementById('userInfo').classList.remove('hidden');
+        document.getElementById('userDisplayName').innerText = user.name;
+        document.getElementById('userDisplayRole').innerText = user.role;
+        fetchTasks();
+      } else {
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('dashboardSection').classList.add('hidden');
+        document.getElementById('userInfo').classList.add('hidden');
+      }
+    }
+
+    async function handleAuth(e, type) {
+      e.preventDefault();
+      const bodyData = type === 'register' ? {
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        role: document.getElementById('regRole').value
+      } : {
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      };
+
+      try {
+        const res = await fetch(`${API_URL}/auth/${type}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyData)
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          localStorage.setItem('jwt', data.token);
+          localStorage.setItem('user', JSON.stringify(data.data.user));
+          showAlert(`Logged in as ${data.data.user.name}`, true);
+          e.target.reset();
+          checkAuthenticationState();
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Could not connect to the server.');
+      }
+    }
+
+    async function fetchTasks() {
+      try {
+        const res = await fetch(`${API_URL}/tasks`, {
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt')}` }
+        });
+        const data = await res.json();
+        if(data.status === 'success') {
+          renderTasksTable(data.data.tasks);
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Could not load tasks.');
+      }
+    }
+
+    function renderTasksTable(tasks) {
+      const tbody = document.getElementById('taskTableBody');
+      if (tasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500 italic text-xs">No tasks found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tasks.map(task => `
+        <tr class="hover:bg-slate-900/40 transition-colors">
+          <td class="p-4 font-semibold text-white">${task.title}</td>
+          <td class="p-4 text-slate-400 text-xs">${task.description || '-'}</td>
+          <td class="p-4">
+            <span class="text-[11px] px-2.5 py-1 rounded-md font-bold tracking-wide uppercase ${task.status === 'completed' ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/60' : 'bg-amber-950/80 text-amber-400 border border-amber-800/60'}">
+              ${task.status}
+            </span>
+          </td>
+          <td class="p-4 text-xs font-medium text-slate-400">${task.user?.name || 'Self'} <span class="text-slate-600">(${task.user?.role || 'user'})</span></td>
+          <td class="p-4 text-right space-x-3 text-xs font-bold">
+            <button onclick="toggleTaskStatus('${task._id}', '${task.status}')" class="text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer">Toggle Status</button>
+            <button onclick="deleteTask('${task._id}')" class="text-rose-400 hover:text-rose-300 transition-colors cursor-pointer">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function createTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('taskTitle').value;
+      const description = document.getElementById('taskDesc').value;
+
+      try {
+        const res = await fetch(`${API_URL}/tasks`, {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('jwt')}`
+          },
+          body: JSON.stringify({ title, description })
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          showAlert('Task created', true);
+          document.getElementById('taskForm').reset();
+          fetchTasks();
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Could not create task.');
+      }
+    }
+
+    async function toggleTaskStatus(id, currentStatus) {
+      const nextStatus = currentStatus === 'pending' ? 'completed' : 'pending';
+      try {
+        const res = await fetch(`${API_URL}/tasks/${id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('jwt')}`
+          },
+          body: JSON.stringify({ status: nextStatus })
+        });
+        const data = await res.json();
+        if(data.status === 'success') {
+          fetchTasks();
+        } else {
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Failed to update task.');
+      }
+    }
+
+    async function deleteTask(id) {
+      try {
+        const res = await fetch(`${API_URL}/tasks/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt')}` }
+        });
+        if (res.status === 204) {
+          showAlert('Task deleted.', true);
+          fetchTasks();
+        } else {
+          const data = await res.json();
+          showAlert(data.message);
+        }
+      } catch (err) {
+        showAlert('Could not delete task.');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('jwt');
+      localStorage.removeItem('user');
+      checkAuthenticationState();
+    }
+
+    checkAuthenticationState();
+  </script>
+</body>
+</html>
